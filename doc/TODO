@@ -1,3 +1,6 @@
+* add support for https://github.com/armon/libart
+* add support for https://github.com/duckdb/duckdb
+* add support for https://github.com/speedskater/hot
 * add support for https://github.com/greg7mdp/parallel-hashmap
 * add -h option to build/ utils
 * google btree_map morzhovets@
