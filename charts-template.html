@@ -86,8 +86,48 @@
         legend: legend_settings
     };
 
+    relative_settings = {
+        series: series_settings,
+        grid: grid_settings,
+        xaxis: xaxis_settings,
+        yaxis: {
+            min: 0,
+            max: 105,
+            tickFormatter: function(num, obj) { return num + '%'; }
+        },
+        legend: legend_settings
+    };
+
+    function relative_data(data) {
+        // Compare measurements at the same entry count, even if some are missing.
+        var worst = {};
+        $.each(data, function(i, series) {
+            $.each(series.data, function(j, point) {
+                var x = point[0];
+                worst[x] = Math.max(worst[x] || 0, point[1]);
+            });
+        });
+
+        return data.map(function(series) {
+            return $.extend({}, series, {
+                data: series.data.map(function(point) {
+                    return [point[0], point[1] / worst[point[0]] * 100, point[2]];
+                })
+            });
+        });
+    }
+
     function plot_chart(dataset, chart_container, choices_container, chart_settings, redraw_only = false) {
+        if (!dataset || !$(chart_container).length) {
+            return;
+        }
+        var relative_container = chart_container + '_relative';
         if(!redraw_only) {
+            var relative_chart = $("<div class='chart'></div>").attr("id", relative_container.slice(1));
+            $(choices_container).after(relative_chart);
+            relative_chart.before("<div class='xaxis-title'>Relative to the worst selected result at each entry count (100%); lower is better</div>");
+            relative_chart.after($(chart_container).next(".xaxis-title").clone());
+
             // Set colors
             var color = 0;
             $.each(dataset, function(key, val) {
@@ -108,6 +148,8 @@
             });
             
             $(choices_container).find("input").change(plot_according_to_choices);
+            bind_tooltip(chart_container, chart_settings);
+            bind_tooltip(relative_container, relative_settings);
         }
         
         function plot_according_to_choices() {
@@ -122,13 +164,17 @@
             );
 
             $.plot(chart_container, data, chart_settings);
-            
+            $.plot(relative_container, relative_data(data), relative_settings);
+        }
 
-            $(chart_container).bind("plothover", function (event, pos, item) {
+        function bind_tooltip(container, settings) {
+            $(container).bind("plothover", function (event, pos, item) {
                 if (item) {
                     var x = item.datapoint[0];
                     var y = item.datapoint[1].toFixed(4) + "nsec";
-                    if(chart_settings == memory_settings) {
+                    if (settings == relative_settings) {
+                        y = item.datapoint[1].toFixed(2) + "%";
+                    } else if(settings == memory_settings) {
                         y = (item.datapoint[1]/1024/1024).toFixed(2) + " MiB";
                     }
 
