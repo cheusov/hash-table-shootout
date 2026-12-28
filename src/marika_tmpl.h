@@ -6,13 +6,14 @@
 
 #define __UNCONST(p) ((void *)((char*)NULL+((char*)p-(char*)NULL)))
 
+#define LOCALS_INT marika_error_t err;
 #define HASH_TYPE_INT void *
 #define CREATE_INT NULL
 #define RESERVE_INT(int_hash, size)
 #define INSERT_INT(int_hash, key, value) \
-	*MARIKA_INS(&int_hash, key, NULL) = value;
-#define DELETE_INT(int_hash, key)
-//	mar8U8Udel(&int_hash, key, NULL); // return value is not checked because key is 32-bit in size
+	*MARIKA_INS(&int_hash, key, &err) = value;
+#define DELETE_INT(int_hash, key) \
+	MARIKA_DEL(&int_hash, key, NULL);
 #define FIND_INT_EXISTING(int_hash, key) \
 	if (!MARIKA_GET(int_hash, key)) { printf("error"); exit(1); }
 #define FIND_INT_MISSING(int_hash, key) \
@@ -28,7 +29,7 @@
 	marika_iterator_t it; \
 	MARIKA_VALUE_TYPE *p_value; \
 	MARIKA_KEY_TYPE key; \
-	MARIKA_ITERATOR_INIT(int_hash, &it); \
+	MARIKA_ITERATOR_INIT(int_hash, &it, &err); \
 	while (p_value = MARIKA_ITERATE(&it, &key), p_value) { \
 		*p_value = 1; \
 	} \

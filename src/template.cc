@@ -42,6 +42,10 @@ static const std::size_t HUGE_STRING_MAX_SIZE = 200;
 static const std::int64_t SEED = 0;
 static std::mt19937_64 generator(SEED);
 
+#ifndef LOCALS_INT
+# define LOCALS_INT
+#endif
+
 #ifndef ITERATE_INT
 #define ITERATE_INT(int_hash, it) for (const auto& it : int_hash)
 #endif
@@ -201,6 +205,7 @@ static bool process_integers()
 {
 	bool ret = true;
 
+	LOCALS_INT
 #ifdef HASH_TYPE_INT
 	std::vector<HASH_TYPE_INT> int_hashes { tests_count, CREATE_INT };
 
