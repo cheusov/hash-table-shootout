@@ -13,7 +13,7 @@
 #define INSERT_INT(int_hash, key, value) \
 	*MARIKA_INS(&int_hash, key, &err) = value;
 #define DELETE_INT(int_hash, key) \
-	MARIKA_DEL(&int_hash, key, NULL);
+	MARIKA_DEL(&int_hash, key, &err);
 #define FIND_INT_EXISTING(int_hash, key) \
 	if (!MARIKA_GET(int_hash, key)) { printf("error"); exit(1); }
 #define FIND_INT_MISSING(int_hash, key) \
