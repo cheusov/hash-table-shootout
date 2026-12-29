@@ -53,7 +53,7 @@
 
     yaxis_bopsnsec_settings = {
         min: 0,
-        tickFormatter: function(num, obj) { return (+num.toFixed(2)) + ' bytes/(ops/nsec.)'; }
+        tickFormatter: function(num, obj) { return (+num.toFixed(2)) + ' B/(ops/nsec)'; }
     };
 
     legend_settings = {
@@ -79,7 +79,7 @@
 
     bopsnsec_settings = {
         series: series_settings,
-        grid: grid_settings,
+        grid: $.extend({}, grid_settings, { labelMargin: 6 }),
         xaxis: xaxis_settings,
         yaxis: yaxis_bopsnsec_settings,
         legend: legend_settings
