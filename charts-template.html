@@ -30,13 +30,12 @@
     grid_settings = { tickColor: '#ddd', hoverable: true };
 
     xaxis_settings = {
-        tickFormatter: function(num, obj) { 
-                           if(num >= 1000*1000) {
-                               return parseFloat(num/(1000*1000)).toFixed(2) + 'M'; 
-                           }
-                           else {
-                               return parseInt(num/1000) + 'k'; 
-                           }
+        tickFormatter: function(num, obj) {
+            if (num < 1000)
+                return String(num);
+            if (num < 1000000)
+                return parseInt(num/1000) + 'k';
+            return (num/1000000).toFixed(2) + 'M';
         },
         transform: function(v) { return Math.log(v+0.000001)/Math.log(11); },
 	ticks: ticks
